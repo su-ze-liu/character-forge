@@ -1,0 +1,22 @@
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 编译中间件（由 native/build.ps1 从 WebView2 SDK 复制）
+native/lib/
+native/assets/
+
+# 运行期数据（用户的角色卡在里面，不进仓库）
+release/CharacterForgeData/
+CharacterForgeData/
+
+# 日志与临时文件
+*.log
+*.tmp
+npm-debug.log*
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,29 @@
+{
+  "name": "character-gen",
+  "private": true,
+  "version": "0.1.0",
+  "description": "人物卡工坊 —— 表单优先的角色卡编辑器",
+  "author": "YG",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "standalone": "npm run build && node scripts/build-standalone.mjs",
+    "exe": "npm run standalone && powershell -NoProfile -ExecutionPolicy Bypass -File native/build.ps1",
+    "icon": "python scripts/make-icon.py"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^4.5.5"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}
