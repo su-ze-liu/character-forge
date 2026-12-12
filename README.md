@@ -2,6 +2,20 @@
 
 表单优先的人物卡编辑器。手动填写是主路径，AI 只是某一栏的可选替补。
 
+**在线版：** https://su-ze-liu.github.io/character-forge/
+
+## 仓库结构
+
+```
+/                 Vite + React + TypeScript 工程（开发用）
+  src/            应用源码
+  native/         WinForms + WebView2 外壳（单文件 exe 的源码与构建脚本）
+  scripts/        单文件打包、图标生成
+  build/          图标产物
+  docs/           ← GitHub Pages 从这里发布（docs/index.html）
+  release/        交付产物：人物卡工坊.exe / 人物卡工坊.html
+```
+
 ## 三种用法
 
 ### 一、原生应用（推荐：不依赖浏览器）
