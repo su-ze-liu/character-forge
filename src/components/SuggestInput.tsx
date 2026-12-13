@@ -19,7 +19,12 @@ interface Props {
 export default function SuggestInput({ value, options, placeholder, className, onChange }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [rect, setRect] = useState<{ left: number; top: number; width: number } | null>(null);
+  const [rect, setRect] = useState<{
+    left: number;
+    width: number;
+    top?: number;
+    bottom?: number;
+  } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const list = useMemo(() => {
@@ -32,7 +37,16 @@ export default function SuggestInput({ value, options, placeholder, className, o
     const el = inputRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    setRect({ left: r.left, top: r.bottom + 4, width: r.width });
+    // 下方放不下就往上方弹
+    const spaceBelow = window.innerHeight - r.bottom;
+    const spaceAbove = r.top;
+    const up = spaceBelow < 240 && spaceAbove > spaceBelow;
+    setRect({
+      left: r.left,
+      width: Math.max(r.width, 160),
+      top: up ? undefined : r.bottom + 4,
+      bottom: up ? window.innerHeight - r.top + 4 : undefined,
+    });
   };
 
   const openPanel = () => {
@@ -48,14 +62,22 @@ export default function SuggestInput({ value, options, placeholder, className, o
       if (document.querySelector('.suggest-panel')?.contains(t)) return;
       setOpen(false);
     };
-    const onScroll = () => setOpen(false);
+    // 页面滚动时收起（面板是 fixed 定位，会飘）；
+    // 但面板自己内部的滚动必须放过，否则列表根本滚不动。
+    const onScroll = (e: Event) => {
+      const t = e.target as Node | null;
+      const panel = document.querySelector('.suggest-panel');
+      if (panel && t && panel.contains(t)) return;
+      setOpen(false);
+    };
+    const onResize = () => setOpen(false);
     document.addEventListener('mousedown', onDown);
     window.addEventListener('scroll', onScroll, true);
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', onResize);
     return () => {
       document.removeEventListener('mousedown', onDown);
       window.removeEventListener('scroll', onScroll, true);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
     };
   }, [open]);
 
@@ -94,7 +116,12 @@ export default function SuggestInput({ value, options, placeholder, className, o
         createPortal(
           <div
             className="suggest-panel"
-            style={{ left: rect.left, top: rect.top, width: Math.max(rect.width, 160) }}
+            style={{
+              left: rect.left,
+              top: rect.top,
+              bottom: rect.bottom,
+              width: rect.width,
+            }}
           >
             {list.length === 0 && <div className="suggest-empty">没有匹配项，直接输入即可</div>}
             {list.map((o) => (

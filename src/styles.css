@@ -977,6 +977,7 @@ select {
   z-index: 200;
   max-height: 240px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 5px;
   border-radius: 12px;
   border: 1px solid rgba(201, 167, 255, 0.3);
