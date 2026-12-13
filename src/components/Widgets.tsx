@@ -485,12 +485,13 @@ export function TableWidget({ field, value, onChange, options }: WidgetProps) {
   const columns = field.table ?? [{ key: 'name', label: '内容' }];
   const firstKey = columns[0]?.key ?? 'name';
 
-  // 兼容旧数据：字符串或字符串数组都当成整行第一列显示
+  // 兼容旧数据：字符串或字符串数组都当成整行第一列显示。
+  // 注意不要在这里丢掉"整行都为空"的行——用户刚点「+ 加一行」加出来的就是空行，
+  // 一过滤就变成点了没反应。空行在导出时再清理（见 export/toJson.ts）。
   const raw = typeof value === 'string' ? [value] : Array.isArray(value) ? (value as unknown[]) : [];
   const rows: TableRow[] = raw
     .filter((r) => r !== undefined && r !== null)
-    .map((r) => (typeof r === 'string' ? { [firstKey]: r } : ((r ?? {}) as TableRow)))
-    .filter((r) => Object.values(r).some((x) => String(x ?? '').trim() !== ''));
+    .map((r) => (typeof r === 'string' ? { [firstKey]: r } : ((r ?? {}) as TableRow)));
   const listId = `tbl-${field.path.replace(/\./g, '-')}`;
 
   const update = (index: number, key: string, next: string) => {

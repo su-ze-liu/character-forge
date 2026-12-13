@@ -8,8 +8,16 @@ export const cardTitle = (card: Card): string =>
 function nest(values: CardValues): Record<string, Record<string, unknown>> {
   const out: Record<string, Record<string, unknown>> = {};
   for (const f of FIELDS) {
-    const v = values[f.path];
+    let v = values[f.path];
     if (v === undefined || v === null || v === '') continue;
+    // 表格：导出时清掉整行空白的占位行
+    if (Array.isArray(v)) {
+      v = v.filter((row) =>
+        row && typeof row === 'object'
+          ? Object.values(row as Record<string, unknown>).some((x) => String(x ?? '').trim() !== '')
+          : String(row ?? '').trim() !== ''
+      );
+    }
     if (Array.isArray(v) && v.length === 0) continue;
     (out[f.group] ||= {})[f.key] = v;
   }
