@@ -3,6 +3,7 @@ import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { CardColor, FieldDef, TableRow } from '../types';
 import { COLOR_PALETTE } from '../wordbank';
 import { bodyGender, type GenderBasis } from '../engine/gender';
+import SuggestInput from './SuggestInput';
 
 export interface WidgetProps {
   field: FieldDef;
@@ -267,24 +268,18 @@ export function RadioWidget({ field, value, onChange, options }: WidgetProps) {
 }
 
 export function ComboWidget({ field, value, onChange, options }: WidgetProps) {
-  const listId = `dl-${field.path.replace(/\./g, '-')}`;
   const current = asText(value);
   const top = options.slice(0, 12);
 
   return (
     <div className="w-combo">
-      <input
+      <SuggestInput
         className="w-input"
-        list={listId}
         value={current}
+        options={options}
         placeholder={field.placeholder ?? '从词库选，或自己输入'}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(v) => onChange(v)}
       />
-      <datalist id={listId}>
-        {options.map((o) => (
-          <option value={o} key={o} />
-        ))}
-      </datalist>
       <div className="w-pills w-pills-tight">
         {top.map((opt) => (
           <button
@@ -527,13 +522,22 @@ export function TableWidget({ field, value, onChange, options }: WidgetProps) {
               <td className="w-table-no">{i + 1}</td>
               {columns.map((c) => (
                 <td key={c.key}>
-                  <input
-                    className="w-input w-input-sm"
-                    value={row[c.key] ?? ''}
-                    placeholder={c.placeholder ?? ''}
-                    list={c.fromBank ? listId : undefined}
-                    onChange={(e) => update(i, c.key, e.target.value)}
-                  />
+                  {c.fromBank ? (
+                    <SuggestInput
+                      className="w-input w-input-sm"
+                      value={row[c.key] ?? ''}
+                      options={options}
+                      placeholder={c.placeholder ?? ''}
+                      onChange={(v) => update(i, c.key, v)}
+                    />
+                  ) : (
+                    <input
+                      className="w-input w-input-sm"
+                      value={row[c.key] ?? ''}
+                      placeholder={c.placeholder ?? ''}
+                      onChange={(e) => update(i, c.key, e.target.value)}
+                    />
+                  )}
                 </td>
               ))}
               <td className="w-table-act">
@@ -552,12 +556,8 @@ export function TableWidget({ field, value, onChange, options }: WidgetProps) {
           )}
         </tbody>
       </table>
-      {columns.some((c) => c.fromBank) && (
-        <datalist id={listId}>
-          {options.map((o) => (
-            <option value={o} key={o} />
-          ))}
-        </datalist>
+      {columns.some((c) => c.fromBank) && options.length === 0 && (
+        <p className="muted">这个词库是空的</p>
       )}
       <button className="btn-mini w-table-add" onClick={add}>
         + 加一行
